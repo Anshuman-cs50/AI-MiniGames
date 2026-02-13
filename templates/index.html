@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Games Portfolio API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #ddd;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .game-area {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        /* Minesweeper Styles */
+        .ms-board {
+            display: grid;
+            gap: 1px;
+            background: #999;
+            border: 2px solid #666;
+            width: fit-content;
+            margin: 10px auto;
+        }
+
+        .ms-cell {
+            width: 30px;
+            height: 30px;
+            background: #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .ms-cell.revealed {
+            background: #eee;
+            cursor: default;
+        }
+
+        .ms-cell.mine {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .c-1 {
+            color: blue;
+        }
+
+        .c-2 {
+            color: green;
+        }
+
+        .c-3 {
+            color: red;
+        }
+
+        /* Tic Tac Toe Styles */
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            gap: 5px;
+            margin: 10px auto;
+            width: fit-content;
+        }
+
+        .ttt-cell {
+            width: 80px;
+            height: 80px;
+            background: #34495e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .ttt-cell:hover {
+            background: #2c3e50;
+        }
+
+        /* Nim Styles */
+        .nim-piles {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px;
+            align-items: flex-end;
+            height: 150px;
+        }
+
+        .nim-pile {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .nim-item {
+            width: 20px;
+            height: 20px;
+            background: #e67e22;
+            border-radius: 50%;
+        }
+
+        .nim-pile:hover .nim-item {
+            background: #d35400;
+        }
+
+        .nim-controls {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        button.action-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button.action-btn:hover {
+            background: #219150;
+        }
+
+        .status {
+            text-align: center;
+            font-style: italic;
+            margin-top: 10px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>AI Games API Demo</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('minesweeper')">Minesweeper</button>
+            <button class="tab-btn" onclick="showTab('tictactoe')">Tic-Tac-Toe</button>
+            <button class="tab-btn" onclick="showTab('nim')">Nim</button>
+        </div>
+
+        <!-- MINESWEEPER -->
+        <div id="minesweeper" class="game-area active">
+            <h2 style="text-align: center;">Minesweeper AI</h2>
+            <div style="text-align: center;">
+                <button class="action-btn" onclick="startMinesweeper()">New Game</button>
+                <button class="action-btn" onclick="minesweeperAI()">AI Move</button>
+            </div>
+            <div id="ms-status" class="status">Press New Game to start</div>
+            <div id="ms-board" class="ms-board"></div>
+        </div>
+
+        <!-- TIC TAC TOE -->
+        <div id="tictactoe" class="game-area">
+            <h2 style="text-align: center;">Tic-Tac-Toe Minimax</h2>
+            <div style="text-align: center;">
+                <button class="action-btn" onclick="startTTT()">New Game</button>
+                <button class="action-btn" onclick="tttAI()">AI Move</button>
+            </div>
+            <div id="ttt-status" class="status">Press New Game to start</div>
+            <div id="ttt-board" class="ttt-board"></div>
+        </div>
+
+        <!-- NIM -->
+        <div id="nim" class="game-area">
+            <h2 style="text-align: center;">Nim Q-Learning</h2>
+            <div style="text-align: center;">
+                <button class="action-btn" onclick="startNim()">New Game</button>
+            </div>
+            <div id="nim-status" class="status">Press New Game to start</div>
+            <div id="nim-display" class="nim-piles"></div>
+            <div id="nim-controls" class="nim-controls" style="display:none;">
+                Selected Pile: <span id="sel-pile">-</span> |
+                Take: <input type="number" id="play-count" min="1" max="5" value="1" style="width: 40px;">
+                <button class="action-btn" onclick="nimMove()">Confirm Move</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(game) {
+            document.querySelectorAll('.game-area').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            const activeTab = document.getElementById(game);
+            if (activeTab) activeTab.classList.add('active');
+
+            // Find button with text matching game and set active (simplified)
+            const buttons = document.querySelectorAll('.tab-btn');
+            const gameMap = { 'minesweeper': 0, 'tictactoe': 1, 'nim': 2 };
+            if (gameMap[game] !== undefined) buttons[gameMap[game]].classList.add('active');
+        }
+
+        // --- GLOBAL STATE ---
+        let msId = null;
+        let tttId = null;
+        let nimId = null;
+        let nimState = {};
+
+        // --- MINESWEEPER ---
+        async function startMinesweeper() {
+            const res = await fetch('/api/minesweeper/game', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ height: 8, width: 8, mines: 8 }) });
+            const data = await res.json();
+            msId = data.game_id;
+            renderMS(Array(8).fill().map(() => Array(8).fill(null)));
+            document.getElementById('ms-status').innerText = 'Game Started';
+        }
+
+        async function msClick(r, c) {
+            if (!msId) return;
+            const res = await fetch('/api/minesweeper/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: msId, row: r, col: c }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            renderMS(data.board);
+            if (data.status !== 'playing') document.getElementById('ms-status').innerText = data.status === 'won' ? 'You Won!' : 'Game Over';
+        }
+
+        async function minesweeperAI() {
+            if (!msId) return;
+            const res = await fetch('/api/minesweeper/ai-move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: msId }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            // Highlight logic could go here
+            if (data.move) msClick(data.move[0], data.move[1]); // Auto-play
+        }
+
+        function renderMS(board) {
+            const el = document.getElementById('ms-board');
+            el.innerHTML = '';
+            el.style.gridTemplateColumns = `repeat(${board[0].length}, 30px)`;
+            board.forEach((row, r) => {
+                row.forEach((cell, c) => {
+                    const d = document.createElement('div');
+                    d.className = 'ms-cell';
+                    if (cell !== null) {
+                        d.classList.add('revealed');
+                        if (cell === 'X') { d.classList.add('mine'); d.innerText = '💣'; }
+                        else if (cell > 0) { d.innerText = cell; d.classList.add(`c-${cell}`); }
+                    } else {
+                        d.onclick = () => msClick(r, c);
+                    }
+                    el.appendChild(d);
+                });
+            });
+        }
+
+        // --- TIC TAC TOE ---
+        async function startTTT() {
+            const res = await fetch('/api/tictactoe/game', { method: 'POST' });
+            const data = await res.json();
+            tttId = data.game_id;
+            renderTTT(data.board);
+            document.getElementById('ttt-status').innerText = `Turn: ${data.turn}`;
+        }
+
+        async function tttClick(r, c) {
+            if (!tttId) return;
+            const res = await fetch('/api/tictactoe/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: tttId, row: r, col: c }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            renderTTT(data.board);
+
+            if (data.status === 'over') {
+                document.getElementById('ttt-status').innerText = data.winner ? `Winner: ${data.winner}` : "Tie Game";
+            } else {
+                document.getElementById('ttt-status').innerText = `Turn: ${data.turn}`;
+            }
+        }
+
+        async function tttAI() {
+            if (!tttId) return;
+            const res = await fetch('/api/tictactoe/ai-move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: tttId }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            if (data.move) tttClick(data.move[0], data.move[1]);
+        }
+
+        function renderTTT(board) {
+            const el = document.getElementById('ttt-board');
+            el.innerHTML = '';
+            board.forEach((row, r) => {
+                row.forEach((cell, c) => {
+                    const d = document.createElement('div');
+                    d.className = 'ttt-cell';
+                    d.innerText = cell || '';
+                    if (!cell) d.onclick = () => tttClick(r, c);
+                    el.appendChild(d);
+                });
+            });
+        }
+
+        // --- NIM ---
+        async function startNim() {
+            // Initialize with default piles
+            const res = await fetch('/api/nim/game', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ piles: [1, 3, 5, 7] }) });
+            const data = await res.json();
+            nimId = data.game_id;
+            nimState.selectedPile = null;
+            renderNim(data.piles);
+            document.getElementById('nim-controls').style.display = 'block';
+            document.getElementById('nim-status').innerText = "Game Started. Select a pile.";
+        }
+
+        function renderNim(piles) {
+            const el = document.getElementById('nim-display');
+            el.innerHTML = '';
+            piles.forEach((count, i) => {
+                const pile = document.createElement('div');
+                pile.className = 'nim-pile';
+                pile.onclick = () => selectPile(i);
+
+                for (let j = 0; j < count; j++) {
+                    const item = document.createElement('div');
+                    item.className = 'nim-item';
+                    pile.appendChild(item);
+                }
+
+                const label = document.createElement('div');
+                label.innerText = `Pile ${i} (${count})`;
+                pile.appendChild(label);
+
+                el.appendChild(pile);
+            });
+        }
+
+        function selectPile(idx) {
+            nimState.selectedPile = idx;
+            document.getElementById('sel-pile').innerText = idx;
+            // Highlight selected pile visually
+            document.querySelectorAll('.nim-pile').forEach((el, i) => {
+                el.style.borderBottom = i === idx ? '3px solid #e67e22' : 'none';
+            });
+        }
+
+        async function nimMove() {
+            if (!nimId || nimState.selectedPile === null) return alert("Select a pile first");
+            const count = parseInt(document.getElementById('play-count').value);
+            if (count < 1) return alert("Must take at least 1");
+
+            const res = await fetch('/api/nim/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: nimId, pile: nimState.selectedPile, count: count }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            renderNim(data.piles);
+
+            if (data.status === 'over') {
+                document.getElementById('nim-status').innerText = `Game Over. Winner: ${data.winner}`;
+            } else {
+                // Trigger AI immediately
+                document.getElementById('nim-status').innerText = "AI is thinking...";
+                // Add slight delay for realism
+                setTimeout(nimAI, 500);
+            }
+        }
+
+        async function nimAI() {
+            const res = await fetch('/api/nim/ai-move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: nimId }) });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+            renderNim(data.piles);
+            if (data.status === 'over') {
+                document.getElementById('nim-status').innerText = `Game Over. Winner: ${data.winner}`;
+            } else {
+                document.getElementById('nim-status').innerText = "Your Turn";
+            }
+        }
+
+    </script>
+</body>
+
+</html>

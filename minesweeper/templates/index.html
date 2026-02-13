@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minesweeper API Demo</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f0f0; }
+        h1 { margin-bottom: 0.5rem; }
+        .controls { margin-bottom: 1rem; }
+        #board { 
+            display: grid; 
+            gap: 2px; 
+            background: #999; 
+            padding: 2px; 
+            border: 2px solid #666;
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            background: #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cell:hover { background: #ddd; }
+        .cell.revealed { background: #eee; cursor: default; }
+        .cell.mine { background: #f44336; color: white; }
+        .cell.flagged { background: #ffeb3b; } /* Just visual for valid clicks */
+        
+        .c-1 { color: blue; }
+        .c-2 { color: green; }
+        .c-3 { color: red; }
+        .c-4 { color: darkblue; }
+        .c-5 { color: darkred; }
+        .c-6 { color: teal; }
+        .c-7 { color: black; }
+        .c-8 { color: gray; }
+    </style>
+</head>
+<body>
+
+    <h1>Minesweeper API Demo</h1>
+    <div class="controls">
+        <button onclick="startGame()">New Game</button>
+        <button onclick="askAI()">AI Move</button>
+        <span id="status">Press New Game</span>
+    </div>
+
+    <div id="board"></div>
+
+    <script>
+        let gameId = null;
+        let gameOver = false;
+
+        async function startGame() {
+            try {
+                const res = await fetch('/api/game', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({height: 8, width: 8, mines: 8})
+                });
+                const data = await res.json();
+                gameId = data.game_id;
+                gameOver = false;
+                document.getElementById('status').innerText = 'Game Started';
+                renderBoard(createEmptyBoard(data.height, data.width));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function createEmptyBoard(rows, cols) {
+            // Helper to render initial empty grid
+            const board = [];
+            for (let i = 0; i < rows; i++) {
+                const row = new Array(cols).fill(null);
+                board.push(row);
+            }
+            return board;
+        }
+
+        async function clickCell(r, c) {
+            if (!gameId || gameOver) return;
+
+            try {
+                const res = await fetch('/api/move', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({game_id: gameId, row: r, col: c})
+                });
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                renderBoard(data.board);
+
+                if (data.status === 'lost') {
+                    document.getElementById('status').innerText = 'Game Over! You hit a mine.';
+                    gameOver = true;
+                } else if (data.status === 'won') {
+                    document.getElementById('status').innerText = 'You Won!';
+                    gameOver = true;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function askAI() {
+            if (!gameId || gameOver) return;
+            try {
+                const res = await fetch('/api/ai-move', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({game_id: gameId})
+                });
+                const data = await res.json();
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                const { move, type } = data;
+                document.getElementById('status').innerText = `AI Suggests: (${move[0]}, ${move[1]}) - ${type}`;
+                
+                // Highlight suggestion (optional)
+                const cells = document.querySelectorAll('.cell');
+                const idx = move[0] * 8 + move[1]; // Assuming 8 width for now
+                if(cells[idx]) {
+                    cells[idx].style.border = "2px solid red";
+                    setTimeout(() => cells[idx].style.border = "none", 1000);
+                }
+                
+                // Auto click for demo purposes?
+                // clickCell(move[0], move[1]); 
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderBoard(boardData) {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            boardEl.style.gridTemplateColumns = `repeat(${boardData[0].length}, 30px)`;
+
+            boardData.forEach((row, r) => {
+                row.forEach((cell, c) => {
+                    const cellEl = document.createElement('div');
+                    cellEl.className = 'cell';
+                    
+                    if (cell !== null) {
+                        cellEl.classList.add('revealed');
+                        if (cell === 'X') {
+                            cellEl.classList.add('mine');
+                            cellEl.innerText = '💣';
+                        } else if (cell > 0) {
+                            cellEl.innerText = cell;
+                            cellEl.classList.add(`c-${cell}`);
+                        }
+                    } else {
+                        cellEl.onclick = () => clickCell(r, c);
+                    }
+                    boardEl.appendChild(cellEl);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
