@@ -10,7 +10,7 @@ const resetBtn = document.getElementById('reset-btn');
 async function initGame() {
     statusText.innerText = "Initializing game...";
     gameOver = false;
-    
+
     try {
         const response = await fetch('/api/tictactoe/game', { method: 'POST' });
         const data = await response.json();
@@ -19,7 +19,7 @@ async function initGame() {
         userTurn = (data.turn === 'X');
         updateBoard();
         statusText.innerText = userTurn ? "Your turn (X)" : "AI thinking...";
-        
+
         if (!userTurn) {
             aiMove();
         }
@@ -61,6 +61,13 @@ async function handleMove(r, c) {
         if (data.status === 'over') {
             gameOver = true;
             statusText.innerText = data.winner ? `Winner: ${data.winner}` : "It's a draw!";
+            if (data.winner === 'X') {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
             return;
         }
 
@@ -82,7 +89,7 @@ async function aiMove() {
             body: JSON.stringify({ game_id: gameId })
         });
         const aiData = await aiResponse.json();
-        
+
         if (aiData.error) {
             console.error(aiData.error);
             return;

@@ -103,6 +103,11 @@ async function handleMove(r, c) {
         } else if (data.status === 'won') {
             gameOver = true;
             statusText.innerText = "Congratulations! You found all mines.";
+            confetti({
+                particleCount: 200,
+                spread: 90,
+                origin: { y: 0.6 }
+            });
         }
     } catch (error) {
         console.error(error);

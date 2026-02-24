@@ -307,9 +307,9 @@ def nim_move():
         return jsonify({
             "status": "over",
             "piles": game.piles,
-            "winner": "Human" # Assuming human made this call
+            "winner": "Human" if game.winner == 0 else "AI"
         })
-        
+    
     return jsonify({
         "status": "playing",
         "piles": game.piles,
@@ -341,7 +341,7 @@ def nim_ai_move():
     if game.winner is not None:
         session["over"] = True
         response["status"] = "over"
-        response["winner"] = "AI"
+        response["winner"] = "Human" if game.winner == 0 else "AI"
     else:
         response["status"] = "playing"
         response["turn"] = "human"
