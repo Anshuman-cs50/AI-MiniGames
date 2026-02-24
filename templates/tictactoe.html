@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Tic Tac Toe - MiniGames AI{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <h1>Tic Tac Toe</h1>
+    <p id="status-text" style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">Loading game...</p>
+
+    <div id="board" class="board">
+        <div class="cell" data-row="0" data-col="0"></div>
+        <div class="cell" data-row="0" data-col="1"></div>
+        <div class="cell" data-row="0" data-col="2"></div>
+        <div class="cell" data-row="1" data-col="0"></div>
+        <div class="cell" data-row="1" data-col="1"></div>
+        <div class="cell" data-row="1" data-col="2"></div>
+        <div class="cell" data-row="2" data-col="0"></div>
+        <div class="cell" data-row="2" data-col="1"></div>
+        <div class="cell" data-row="2" data-col="2"></div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        <button id="reset-btn" class="btn btn-primary">Reset Game</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tictactoe.js') }}"></script>
+{% endblock %}

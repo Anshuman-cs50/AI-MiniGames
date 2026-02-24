@@ -28,6 +28,18 @@ print("Nim AI training complete.")
 def index():
     return render_template("index.html")
 
+@app.route("/tictactoe")
+def tictactoe_page():
+    return render_template("tictactoe.html")
+
+@app.route("/nim")
+def nim_page():
+    return render_template("nim.html")
+
+@app.route("/minesweeper")
+def minesweeper_page():
+    return render_template("minesweeper.html")
+
 # ==========================
 # MINESWEEPER ENDPOINTS
 # ==========================
