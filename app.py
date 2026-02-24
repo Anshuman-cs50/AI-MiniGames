@@ -73,7 +73,7 @@ def minesweeper_new():
         "width": width,
         "mines": mines
     })
-
+ 
 @app.route("/api/minesweeper/move", methods=["POST"])
 def minesweeper_move():
     data = request.get_json()

@@ -1,5 +1,22 @@
+# Python artifacts
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
 .venv/
+venv/
+ENV/
 .env
+
+# OS artifacts
 .DS_Store
+Thumbs.db
+
+# Project specific
+*.log
+.gemini/
